@@ -1,4 +1,8 @@
 import { useState, useEffect } from 'react';
+import { useCartStore } from './store/cartStore';
+import { useProductStore } from './store/productStore';
+import AddProductForm from './components/AddProductForm';
+import CartIcon from './components/CartIcon';
 import './App.css';
 
 interface Product {
@@ -12,6 +16,8 @@ interface Product {
 function App() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const addToCart = useCartStore((state) => state.addToCart);
+  const addedProducts = useProductStore((state) => state.products);
 
   useEffect(() => {
     fetch('https://fakestoreapi.com/products')
@@ -30,20 +36,33 @@ function App() {
     );
   }
 
+  // Combine API products + user added products
+  const allProducts = [...addedProducts, ...products];
+
   return (
     <div className="app">
-      <h1>Our Product Catalog <span className="rq-badge">⚡ React Query</span></h1>
-      <p className="subtitle">Here's what we have in stock ({products.length} products)</p>
-      
+      <div className="header">
+        <div>
+          <h1>Our Product Catalog <span className="rq-badge">⚡ Zustand + RHF</span></h1>
+          <p className="subtitle">Here's what we have in stock ({allProducts.length} products)</p>
+        </div>
+        <CartIcon />
+      </div>
+
+      {/* Add Product Form - React Hook Form + Zod */}
+      <AddProductForm />
+
       <div className="products-grid">
-        {products.map((product) => (
+        {allProducts.map((product) => (
           <div key={product.id} className="product-card">
             <img src={product.image} alt={product.title} />
             <div className="product-info">
               <h3>{product.title}</h3>
               <div className="price">${product.price}</div>
               <div className="category">{product.category}</div>
-              <button className="add-to-cart">Add to Cart</button>
+              <button onClick={() => addToCart(product)} className="add-to-cart">
+                Add to Cart
+              </button>
             </div>
           </div>
         ))}

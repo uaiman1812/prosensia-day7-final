@@ -1,4 +1,4 @@
-import { useCart } from '../context/CartContext';
+import { useCartStore } from '../store/cartStore';
 
 interface CartSidebarProps {
   isOpen: boolean;
@@ -6,7 +6,7 @@ interface CartSidebarProps {
 }
 
 export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
-  const { cart, removeFromCart, updateQuantity, totalItems, totalPrice, clearCart } = useCart();
+  const { cart, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice } = useCartStore();
 
   if (!isOpen) return null;
 
